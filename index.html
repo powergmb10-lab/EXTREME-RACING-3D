@@ -6,341 +6,244 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>POWER GAMING ZONE - EXTREME RACING 3D</title>
 <style>
-*{box-sizing:border-box;margin:0}
-body{background:#050505;color:white;font-family:Arial;overflow:hidden}
-#game{position:absolute;inset:0;width:100%;height:100%;display:block}
-#hud{position:absolute;top:10px;left:8px;right:8px;display:flex;justify-content:space-between;gap:5px;z-index:2;pointer-events:none}
-.panel{background:#101010eF;border:1px solid #ff2638;border-radius:12px;padding:9px 8px;font-size:12px;flex:1;text-align:center}
-.panel b{color:#ff2638;font-size:16px}
-#brand{flex:1.5;text-align:left;font-weight:bold}
-#sound{pointer-events:auto;background:#d90018;color:white;border:0;border-radius:9px;padding:8px;font-size:12px}
-#controls{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 12px;z-index:3}
-#steering{display:flex;flex-direction:column;gap:7px}
-button{touch-action:none;user-select:none;-webkit-user-select:none}
-.control{width:90px;height:48px;background:#d90018;color:white;border:2px solid #ff5363;border-radius:13px;font-size:14px;font-weight:bold}
-#nitro{width:80px;height:80px;background:#d90018;color:white;border:2px solid #ff5363;border-radius:18px;font-size:16px;font-weight:bold}
-#start{position:absolute;inset:0;z-index:5;background:linear-gradient(#000b,#080808f5);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
-#start h1{font-size:29px;color:#ff2538;text-shadow:0 0 20px red}
-#start h2{margin-top:10px}
-#start p{margin:18px 0;color:#ddd}
-#start button{background:#e00020;color:white;border:2px solid #ff5666;border-radius:12px;padding:15px 30px;font-weight:bold;font-size:18px}
-#status{position:absolute;top:85px;left:50%;transform:translateX(-50%);color:#ff394d;font-weight:bold;z-index:2}
-@media(max-width:360px){
- .panel{padding:7px 4px;font-size:10px}
- .panel b{font-size:13px}
- #brand{font-size:11px}
- .control{width:78px;height:44px;font-size:12px}
- #nitro{width:70px;height:70px;font-size:14px}
-}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#05050b;color:white;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block}
+#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:3;pointer-events:none}
+.panel{background:#090914dd;border:1px solid #ff2525;border-radius:10px;padding:9px 13px;font-weight:bold;text-shadow:0 0 8px red}
+#controls{position:absolute;bottom:22px;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;z-index:5}
+.control{width:76px;height:65px;border:2px solid #ff3030;border-radius:16px;background:#17101dcc;color:white;font-size:27px;font-weight:bold;box-shadow:0 0 15px #f00;touch-action:none}
+#nitro{position:absolute;bottom:105px;right:24px;width:76px;height:45px;background:#ff4b00;color:white;border:0;border-radius:12px;font-weight:bold;z-index:5}
+#message{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000b;z-index:10;text-align:center}
+.box{background:#101020;border:2px solid #ff2424;border-radius:20px;padding:25px;width:85%;max-width:350px;box-shadow:0 0 30px red}
+h1{color:#ff3333;text-shadow:0 0 12px red;font-size:25px}
+#start{background:#f22;color:white;border:0;padding:13px 30px;border-radius:10px;font-size:18px;font-weight:bold}
+small{color:#bbb}
 </style>
 </head>
 <body>
 
-<canvas id="game"></canvas>
-
 <div id="hud">
- <div class="panel" id="brand">
-  <b>POWER GAMING ZONE</b><br>EXTREME RACING 3D
- </div>
- <div class="panel">SPEED<br><b id="speed">0</b> KM/H</div>
- <div class="panel">SCORE<br><b id="score">0</b></div>
- <div class="panel">
-  <button id="sound" onclick="toggleSound()">🔊 ON</button>
- </div>
+ <div class="panel">🏁 SCORE: <span id="score">0</span></div>
+ <div class="panel">⚡ SPEED: <span id="speed">0</span></div>
 </div>
-
-<div id="status"></div>
 
 <div id="controls">
- <div id="steering">
-  <button class="control" id="left">◀ LEFT</button>
-  <button class="control" id="right">RIGHT ▶</button>
- </div>
- <button id="nitro">⚡<br>NITRO</button>
+ <button class="control" id="left">◀</button>
+ <button class="control" id="right">▶</button>
 </div>
+<button id="nitro">⚡ NITRO</button>
 
-<div id="start">
- <div>
+<div id="message">
+ <div class="box">
   <h1>POWER GAMING ZONE</h1>
   <h2>EXTREME RACING 3D</h2>
-  <p>🏎️ REAL 3D HIGHWAY RACING</p>
-  <p>🔊 ENGINE • NITRO • CRASH SOUND</p>
-  <button onclick="startGame()">START RACE</button>
+  <p>🔥 REAL RACING EXPERIENCE 🔥</p>
+  <p><small>Use LEFT / RIGHT controls to drive</small></p>
+  <button id="start">START RACE</button>
  </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-// THREE JS SETUP
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x101b30);
-scene.fog=new THREE.Fog(0x101b30,35,160);
+scene.background=new THREE.Color(0x080b18);
+scene.fog=new THREE.Fog(0x080b18,35,150);
 
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
-camera.position.set(0,6,11);
-camera.lookAt(0,0,-10);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
+camera.position.set(0,5.5,10);
+camera.lookAt(0,1,-8);
 
-const renderer=new THREE.WebGLRenderer({
- canvas:document.getElementById('game'),
- antialias:true
-});
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
+document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x333344,2));
-const light=new THREE.DirectionalLight(0xffffff,2);
-light.position.set(-5,12,5);
-light.castShadow=true;
-scene.add(light);
+scene.add(new THREE.HemisphereLight(0xffffff,0x303050,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.5);
+sun.position.set(-5,12,8);
+sun.castShadow=true;
+scene.add(sun);
 
-function cube(w,h,d,color,x,y,z){
- const m=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),
-  new THREE.MeshStandardMaterial({color,roughness:.4})
- );
- m.position.set(x,y,z);
- m.castShadow=true;
- scene.add(m);
- return m;
+function material(color,metal=0){
+ return new THREE.MeshStandardMaterial({color,metalness:metal,roughness:.35});
+}
+const roadMat=material(0x25252c);
+const white=material(0xffffff);
+const red=material(0xff1616);
+const dark=material(0x101018);
+const glass=material(0x12334b,.5);
+
+const road=new THREE.Mesh(new THREE.BoxGeometry(13,.2,180),roadMat);
+road.position.set(0,-.12,-65);
+road.receiveShadow=true;
+scene.add(road);
+
+// Road borders
+for(let x of [-6.7,6.7]){
+ const line=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,180),red);
+ line.position.set(x,0,-65);scene.add(line);
 }
 
-// ROAD
-cube(13,.2,250,0x292929,0,-.15,-90);
-cube(.2,.1,250,0xffffff,-6.4,0,-90);
-cube(.2,.1,250,0xffffff,6.4,0,-90);
-cube(250,.1,260,0x18321b,0,-.35,-90);
-
+// Lane markings
 const marks=[];
-for(let z=10;z>-240;z-=12){
- for(let x of [-2,2]){
-  marks.push(cube(.13,.04,5,0xffffff,x,0,z));
+for(let z=10;z>-150;z-=9){
+ for(let x of [-2.15,2.15]){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(.13,.04,4),white);
+  m.position.set(x,.02,z);scene.add(m);marks.push(m);
  }
 }
 
-// TREES
+// Ground
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(250,250),material(0x101b16));
+ground.rotation.x=-Math.PI/2;
+ground.position.set(0,-.25,-60);scene.add(ground);
+
+// Player car
+const car=new THREE.Group();
+scene.add(car);
+car.position.set(0,.25,3);
+
+function part(parent,geo,mat,x,y,z){
+ const m=new THREE.Mesh(geo,mat);
+ m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+}
+part(car,new THREE.BoxGeometry(1.65,.48,3.2),red,0,.55,0);
+part(car,new THREE.BoxGeometry(1.35,.48,1.35),dark,0,.98,-.25);
+part(car,new THREE.BoxGeometry(1.2,.35,.9),glass,0,1.05,-.28);
+part(car,new THREE.BoxGeometry(1.55,.12,.45),red,0,.77,1.35);
+part(car,new THREE.BoxGeometry(1.75,.12,.25),dark,0,.95,-1.35);
+
+// Wheels
+const wheels=[];
+for(let x of [-.9,.9]){
+ for(let z of [-1,1]){
+  const w=part(car,new THREE.CylinderGeometry(.34,.34,.2,20),dark,x,.35,z);
+  w.rotation.z=Math.PI/2;wheels.push(w);
+ }
+}
+for(let x of [-.48,.48]){
+ part(car,new THREE.BoxGeometry(.25,.12,.06),material(0xffffaa),x,.63,1.62);
+ part(car,new THREE.BoxGeometry(.25,.12,.06),red,x,.63,-1.62);
+}
+
+// Trees
 const trees=[];
-for(let i=0;i<55;i++){
+for(let i=0;i<35;i++){
  for(let side of [-1,1]){
-  let x=side*(10+Math.random()*5),z=-i*7;
-  const trunk=cube(.5,2,.5,0x59351b,x,.8,z);
-  const top=new THREE.Mesh(
-   new THREE.ConeGeometry(1.8,4,7),
-   new THREE.MeshStandardMaterial({color:0x087b30})
-  );
-  top.position.set(x,3.4,z);
-  scene.add(top);
-  trees.push({trunk,top});
+  const t=new THREE.Group();
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,1.5,7),material(0x654321));
+  trunk.position.y=.75;t.add(trunk);
+  const leaves=new THREE.Mesh(new THREE.ConeGeometry(1,2.8,8),material(0x087b36));
+  leaves.position.y=2.5;t.add(leaves);
+  t.position.set(side*(9+Math.random()*5),0,-i*7);
+  scene.add(t);trees.push(t);
  }
 }
 
-// CAR
-function makeCar(color){
- const group=new THREE.Group();
- const mat=new THREE.MeshStandardMaterial({
-  color,metalness:.65,roughness:.25
- });
- const body=new THREE.Mesh(new THREE.BoxGeometry(1.8,.55,3.5),mat);
- body.position.y=.65;
- group.add(body);
-
- const roof=new THREE.Mesh(
-  new THREE.BoxGeometry(1.35,.55,1.6),
-  new THREE.MeshStandardMaterial({color:0x171b24,metalness:.5})
- );
- roof.position.set(0,1.15,.1);
- group.add(roof);
-
- for(let x of [-.95,.95]){
-  for(let z of [-1.15,1.15]){
-   const wheel=new THREE.Mesh(
-    new THREE.CylinderGeometry(.4,.4,.25,16),
-    new THREE.MeshStandardMaterial({color:0x080808})
-   );
-   wheel.rotation.z=Math.PI/2;
-   wheel.position.set(x,.45,z);
-   group.add(wheel);
-  }
+// Traffic cars
+const traffic=[];
+function makeTraffic(){
+ const g=new THREE.Group();
+ const c=[0x00aaff,0xffbb00,0xffffff,0x9933ff][Math.floor(Math.random()*4)];
+ part(g,new THREE.BoxGeometry(1.5,.55,2.8),material(c),0,.55,0);
+ part(g,new THREE.BoxGeometry(1.2,.4,1.2),glass,0,.95,-.2);
+ for(let x of [-.8,.8])for(let z of [-.8,.8]){
+  let w=part(g,new THREE.CylinderGeometry(.28,.28,.15,12),dark,x,.3,z);
+  w.rotation.z=Math.PI/2;
  }
- return group;
+ g.position.set([-4,0,4][Math.floor(Math.random()*3)],0,-90-Math.random()*70);
+ scene.add(g);traffic.push(g);
 }
+for(let i=0;i<6;i++)makeTraffic();
 
-const player=makeCar(0xe60020);
-player.position.set(0,0,5);
-scene.add(player);
-
-const enemies=[];
-function spawnEnemy(){
- const car=makeCar([0xffcc00,0x00aaff,0xffffff,0x9b36ff][Math.floor(Math.random()*4)]);
- car.position.set([-4,0,4][Math.floor(Math.random()*3)],0,-100-Math.random()*40);
- scene.add(car);
- enemies.push(car);
-}
-for(let i=0;i<5;i++)spawnEnemy();
-
-// SOUND SYSTEM
-let audio=null,engine=null,engineGain=null;
-let soundOn=true;
-
-function initAudio(){
- if(!audio){
-  audio=new (window.AudioContext||window.webkitAudioContext)();
-  engine=audio.createOscillator();
-  engine.type='sawtooth';
-  engine.frequency.value=65;
-
-  engineGain=audio.createGain();
-  engineGain.gain.value=0;
-
-  const filter=audio.createBiquadFilter();
-  filter.type='lowpass';
-  filter.frequency.value=220;
-
-  engine.connect(filter);
-  filter.connect(engineGain);
-  engineGain.connect(audio.destination);
-  engine.start();
- }
- if(audio.state==='suspended')audio.resume();
-}
-
-function beep(freq,duration,type='sine',volume=.12){
- if(!soundOn||!audio)return;
- const osc=audio.createOscillator();
- const gain=audio.createGain();
- osc.type=type;
- osc.frequency.setValueAtTime(freq,audio.currentTime);
- gain.gain.setValueAtTime(volume,audio.currentTime);
- gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
- osc.connect(gain);
- gain.connect(audio.destination);
- osc.start();
- osc.stop(audio.currentTime+duration);
-}
-
-function crashSound(){
- beep(100,.5,'sawtooth',.25);
- setTimeout(()=>beep(55,.4,'square',.18),100);
-}
-
-function toggleSound(){
- soundOn=!soundOn;
- document.getElementById('sound').textContent=soundOn?'🔊 ON':'🔇 OFF';
- if(soundOn){
-  initAudio();
-  beep(700,.12);
- }else if(engineGain){
-  engineGain.gain.setTargetAtTime(0,audio.currentTime,.05);
- }
-}
-
-// GAME STATE
 let running=false,score=0,speed=0,steer=0,nitro=false;
-const speedText=document.getElementById('speed');
-const scoreText=document.getElementById('score');
-const statusText=document.getElementById('status');
+const scoreEl=document.getElementById('score');
+const speedEl=document.getElementById('speed');
+const message=document.getElementById('message');
+const keys={left:false,right:false};
 
-function hold(id,down,up){
- const el=document.getElementById(id);
- el.addEventListener('pointerdown',e=>{
-  e.preventDefault();
-  down();
- });
- ['pointerup','pointercancel','pointerleave'].forEach(ev=>{
-  el.addEventListener(ev,up);
- });
+function hold(id,key){
+ const b=document.getElementById(id);
+ b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});
+ b.addEventListener('pointerup',()=>keys[key]=false);
+ b.addEventListener('pointerleave',()=>keys[key]=false);
+ b.addEventListener('pointercancel',()=>keys[key]=false);
 }
-hold('left',()=>{steer=-1;beep(350,.06)},()=>{if(steer===-1)steer=0});
-hold('right',()=>{steer=1;beep(400,.06)},()=>{if(steer===1)steer=0});
-hold('nitro',()=>{nitro=true},()=>{nitro=false});
+hold('left','left');hold('right','right');
 
-function startGame(){
- initAudio();
- document.getElementById('start').style.display='none';
- running=true;
- speed=100;
- score=0;
- statusText.textContent='';
- beep(700,.2);
-}
+addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;
+ if(e.key==='ArrowRight'||e.key==='d')keys.right=true;
+});
+addEventListener('keyup',e=>{
+ if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;
+ if(e.key==='ArrowRight'||e.key==='d')keys.right=false;
+});
 
-function gameOver(){
- if(!running)return;
+document.getElementById('nitro').onpointerdown=()=>nitro=true;
+document.getElementById('nitro').onpointerup=()=>nitro=false;
+document.getElementById('nitro').onpointerleave=()=>nitro=false;
+
+document.getElementById('start').onclick=()=>{
+ score=0;speed=0;car.position.x=0;
+ traffic.forEach((t,i)=>t.position.z=-80-i*18);
+ running=true;message.style.display='none';
+};
+
+function crash(){
  running=false;
- speed=0;
- nitro=false;
- crashSound();
- if(engineGain)engineGain.gain.setTargetAtTime(0,audio.currentTime,.05);
- document.getElementById('start').style.display='flex';
- document.querySelector('#start h1').textContent='RACE OVER!';
- document.querySelector('#start p').textContent='YOUR SCORE: '+score;
- document.querySelector('#start button').textContent='RESTART RACE';
- enemies.forEach(e=>scene.remove(e));
- enemies.length=0;
- for(let i=0;i<5;i++)spawnEnemy();
- player.position.x=0;
+ message.style.display='flex';
+ message.querySelector('h2').innerText='💥 CRASH!';
+ message.querySelector('p').innerText='YOUR SCORE: '+Math.floor(score);
+ document.getElementById('start').innerText='RACE AGAIN';
 }
 
-// GAME LOOP
 let last=0;
 function animate(time){
  requestAnimationFrame(animate);
- const dt=Math.min((time-last)/16.67,2)||1;
- last=time;
+ const dt=Math.min((time-last)/16.67,2)||1;last=time;
 
  if(running){
-  speed=Math.min(speed+(nitro?2:.15)*dt,nitro?260:180);
-  const movement=speed/100*dt;
+  speed=Math.min(speed+(nitro?1.3:.35)*dt,nitro?18:12);
+  let movement=(keys.right?1:0)-(keys.left?1:0);
+  car.position.x+=movement*.14*dt;
+  car.position.x=Math.max(-5,Math.min(5,car.position.x));
+  car.rotation.z=-movement*.09;
+  car.position.y=.25+Math.sin(time*.012)*.025;
 
-  score+=Math.floor(movement);
-  scoreText.textContent=score;
-  speedText.textContent=Math.round(speed);
+  wheels.forEach(w=>w.rotation.x+=speed*.09*dt);
 
-  player.position.x+=steer*.16*dt;
-  player.position.x=Math.max(-5,Math.min(5,player.position.x));
-  player.rotation.z=-steer*.06;
-
+  // Road moves toward the player
   marks.forEach(m=>{
-   m.position.z+=movement;
-   if(m.position.z>15)m.position.z-=250;
+   m.position.z+=speed*.8*dt;
+   if(m.position.z>12)m.position.z-=162;
   });
 
   trees.forEach(t=>{
-   t.trunk.position.z+=movement;
-   t.top.position.z+=movement;
-   if(t.trunk.position.z>15){
-    t.trunk.position.z-=385;
-    t.top.position.z-=385;
+   t.position.z+=speed*.8*dt;
+   if(t.position.z>15)t.position.z-=245;
+  });
+
+  traffic.forEach(t=>{
+   t.position.z+=speed*.85*dt;
+   if(t.position.z>12){
+    t.position.z=-100-Math.random()*80;
+    t.position.x=[-4,0,4][Math.floor(Math.random()*3)];
+   }
+   if(Math.abs(t.position.z-car.position.z)<2.5 &&
+      Math.abs(t.position.x-car.position.x)<1.45){
+    crash();
    }
   });
 
-  enemies.forEach(e=>{
-   if(!running)return;
-   e.position.z+=movement*1.3;
-   if(Math.abs(e.position.x-player.position.x)<1.5&&
-      Math.abs(e.position.z-player.position.z)<2){
-    gameOver();
-    return;
-   }
-   if(e.position.z>15){
-    e.position.z=-130-Math.random()*60;
-    e.position.x=[-4,0,4][Math.floor(Math.random()*3)];
-   }
-  });
-
-  camera.position.x+=(player.position.x*.35-camera.position.x)*.05;
-
-  if(engineGain&&soundOn){
-   engine.frequency.setTargetAtTime(
-    55+speed*.75+(nitro?65:0),audio.currentTime,.08
-   );
-   engineGain.gain.setTargetAtTime(
-    nitro?.13:.045,audio.currentTime,.1
-   );
-  }
-
-  statusText.textContent=nitro?'⚡ NITRO BOOST!':'';
+  score+=speed*.12*dt;
+  scoreEl.textContent=Math.floor(score);
+  speedEl.textContent=Math.floor(speed*20);
  }
+ camera.position.x+=(car.position.x*.22-camera.position.x)*.04;
+ camera.lookAt(car.position.x*.18,1,-8);
  renderer.render(scene,camera);
 }
 animate(0);
